@@ -1,0 +1,205 @@
+/* ============================================================================
+   Ferdinand — HUD / UI styling. Mobile-first, portrait. The canvas fills the
+   viewport; the HUD is an overlay that mostly ignores pointer events so taps
+   reach the game.
+   ========================================================================== */
+
+:root {
+  --pad: clamp(10px, 3.5vw, 22px);
+  --ui: clamp(13px, 3.6vw, 18px);
+  --gold: #ffd54a;
+  --panel: rgba(20, 28, 24, 0.55);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0; padding: 0; height: 100%; overflow: hidden;
+  background: #9fd6ef;
+  font-family: "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  color: #fff;
+  user-select: none; -webkit-user-select: none;
+  touch-action: none;
+}
+
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* ---- HUD ----------------------------------------------------------------- */
+#hud {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: var(--pad);
+  padding-top: max(var(--pad), env(safe-area-inset-top));
+  padding-bottom: max(var(--pad), env(safe-area-inset-bottom));
+}
+
+#top { display: flex; flex-direction: column; gap: 8px; }
+
+/* Momentum bar */
+#momentum {
+  position: relative;
+  height: clamp(18px, 4.6vw, 26px);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.32);
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.35), 0 1px 0 rgba(255,255,255,.15);
+  overflow: hidden;
+  border: 2px solid rgba(255,255,255,.25);
+}
+#momentum-fill {
+  position: absolute; inset: 0; width: 0%;
+  background: linear-gradient(90deg, #ffe6a0, var(--gold) 55%, #ff8d3a);
+  border-radius: 999px;
+  transition: width 80ms linear;
+  box-shadow: 0 0 12px rgba(255,180,60,.55);
+}
+.bar-label {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: clamp(9px, 2.6vw, 12px); font-weight: 800; letter-spacing: .14em;
+  color: rgba(255,255,255,.85); text-shadow: 0 1px 2px rgba(0,0,0,.5);
+}
+
+/* Boost row: 3 bars on the left, combo on the right */
+#boost-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+
+.boost-fx {
+  display: flex; gap: 6px; padding: 5px; border-radius: 12px;
+  transition: box-shadow .25s, background .25s;
+}
+.boost-fx.fx-1 { box-shadow: 0 0 12px 2px rgba(120,220,255,.4); }
+.boost-fx.fx-2 { box-shadow: 0 0 18px 4px rgba(120,220,255,.6); }
+.boost-fx.fx-3 {
+  box-shadow: 0 0 26px 7px rgba(150,230,255,.85);
+  animation: boostPulse .8s ease-in-out infinite;
+}
+@keyframes boostPulse { 50% { box-shadow: 0 0 34px 11px rgba(180,240,255,1); } }
+
+.boost-bar {
+  position: relative;
+  width: clamp(42px, 14vw, 78px);
+  height: clamp(10px, 2.8vw, 15px);
+  border-radius: 999px;
+  background: rgba(0,0,0,.34);
+  border: 2px solid rgba(255,255,255,.22);
+  overflow: hidden;
+}
+.boost-bar-fill {
+  position: absolute; inset: 0; width: 0%;
+  background: linear-gradient(90deg, #6fe0ff, #29a3ff);
+  transition: width 90ms linear;
+}
+.boost-bar.charged .boost-bar-fill {
+  background: linear-gradient(90deg, #b6f3ff, #36c6ff);
+  box-shadow: 0 0 10px rgba(120,220,255,.9);
+}
+
+/* Combo / turns counter */
+#combo-wrap {
+  text-align: center; opacity: 0; transform: translateY(-4px);
+  transition: opacity .2s, transform .2s; min-width: 54px;
+  margin-right: 46px;        /* clear the settings gear in the corner */
+}
+#combo-wrap.show { opacity: 1; transform: translateY(0); }
+.combo-label { font-size: clamp(8px, 2.4vw, 11px); letter-spacing: .14em; opacity: .8; }
+#combo {
+  font-size: clamp(22px, 7vw, 34px); font-weight: 900; line-height: 1;
+  color: var(--gold); text-shadow: 0 2px 6px rgba(0,0,0,.5);
+}
+
+/* Center message */
+#message {
+  position: fixed; left: 50%; top: 38%; transform: translate(-50%, -50%) scale(.6);
+  font-size: clamp(26px, 9vw, 52px); font-weight: 900; letter-spacing: .02em;
+  text-shadow: 0 3px 0 rgba(0,0,0,.35), 0 0 22px rgba(0,0,0,.4);
+  opacity: 0; pointer-events: none; white-space: nowrap;
+}
+#message.show { animation: pop .7s ease-out; }
+@keyframes pop {
+  0%   { opacity: 0; transform: translate(-50%,-50%) scale(.5); }
+  18%  { opacity: 1; transform: translate(-50%,-50%) scale(1.18); }
+  35%  { transform: translate(-50%,-50%) scale(1.0); }
+  80%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%,-70%) scale(1.0); }
+}
+
+/* Flower inventory */
+#inventory {
+  display: flex; gap: clamp(6px, 2.2vw, 12px); justify-content: center;
+  padding: 8px; border-radius: 16px;
+  background: rgba(0,0,0,.22); align-self: center;
+  backdrop-filter: blur(3px);
+}
+#inventory.flash-match { animation: flashGood .5s ease-out; }
+#inventory.flash-fail  { animation: flashBad .6s ease-out; }
+@keyframes flashGood { 0%,100%{ background: rgba(0,0,0,.22);} 30%{ background: rgba(120,255,140,.5);} }
+@keyframes flashBad  { 0%,100%{ background: rgba(0,0,0,.22);} 30%{ background: rgba(255,90,70,.55);} }
+
+.slot {
+  width: clamp(34px, 11vw, 56px); height: clamp(34px, 11vw, 56px);
+  border-radius: 12px;
+  background: rgba(255,255,255,.10);
+  border: 2px solid rgba(255,255,255,.22);
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.3);
+  display: flex; align-items: center; justify-content: center;
+}
+.chip {
+  width: 86%; height: 86%;
+  background-size: contain; background-repeat: no-repeat; background-position: center;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,.4));
+  animation: chipIn .25s ease-out;
+}
+@keyframes chipIn { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* ---- Settings ------------------------------------------------------------ */
+#settings-toggle {
+  position: fixed; top: max(10px, env(safe-area-inset-top)); right: 12px;
+  width: 42px; height: 42px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,.3);
+  background: var(--panel); color: #fff; font-size: 20px;
+  pointer-events: auto; cursor: pointer; backdrop-filter: blur(4px);
+  z-index: 20;
+}
+#settings-panel {
+  position: fixed; top: 60px; right: 12px; width: min(300px, 82vw);
+  background: var(--panel); backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,.18); border-radius: 16px;
+  padding: 14px 16px; pointer-events: auto; z-index: 20;
+  transform-origin: top right; transform: scale(.85); opacity: 0;
+  visibility: hidden; transition: .18s ease;
+  box-shadow: 0 12px 40px rgba(0,0,0,.4);
+}
+#settings-panel.open { transform: scale(1); opacity: 1; visibility: visible; }
+#settings-panel h3 { margin: 0 0 10px; font-size: 16px; letter-spacing: .04em; }
+#settings-panel .row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; font-size: 14px; margin: 10px 0;
+}
+.pill {
+  border: 2px solid rgba(255,255,255,.3); background: rgba(255,255,255,.12);
+  color: #fff; border-radius: 999px; padding: 5px 14px; font-weight: 700;
+  cursor: pointer; font-size: 13px; min-width: 64px;
+}
+.pill:active { transform: scale(.95); }
+#leeway-slider { width: 110px; vertical-align: middle; }
+#leeway-val { font-style: normal; opacity: .85; margin-left: 4px; font-size: 12px; }
+.debug { margin-top: 10px; font-size: 11px; opacity: .7; font-family: ui-monospace, monospace; min-height: 14px; }
+.hint { margin: 12px 0 0; font-size: 12px; opacity: .75; line-height: 1.5; }
+
+/* ---- Loading ------------------------------------------------------------- */
+#loading {
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 40%, #bfe6f5, #7cbfe0);
+  transition: opacity .4s;
+}
+#loading.hidden { opacity: 0; pointer-events: none; }
+.load-card { text-align: center; display: flex; flex-direction: column; gap: 8px; align-items: center; color: #2a4a5a; }
+.load-card b { font-size: 30px; letter-spacing: .04em; }
+.load-card small { opacity: .8; }
+.spinner {
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 5px solid rgba(42,74,90,.25); border-top-color: #2a4a5a;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
